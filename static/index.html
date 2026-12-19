@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agro-Sabi</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --indigo: #1E2A64;
+    --indigo-deep: #141C47;
+    --leaf: #1B7F4B;
+    --leaf-dark: #12603A;
+    --maize: #F3B72F;
+    --laterite: #A4401F;
+    --field: #F2F5EE;
+    --ink: #16221B;
+    --muted: #56655B;
+    --line: #D7DFD2;
+    --display: "Bricolage Grotesque", sans-serif;
+    --body: "Source Sans 3", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--field);
+    color: var(--ink);
+    font: 400 1.0625rem/1.55 var(--body);
+}
+
+:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 2px;
+}
+
+.app {
+    max-width: 680px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--field);
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+/* HEADER */
+
+.masthead {
+    color: #fff;
+    padding: 1.25rem 1.25rem 1.1rem;
+    background-color: var(--indigo);
+    background-image:
+        radial-gradient(circle at center, transparent 0 5px, rgba(255,255,255,.16) 5px 6.5px, transparent 6.5px),
+        radial-gradient(circle at center, rgba(255,255,255,.13) 0 2px, transparent 2.5px);
+    background-size: 30px 30px, 30px 30px;
+    background-position: 0 0, 15px 15px;
+    border-bottom: 4px solid var(--maize);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.brand svg {
+    width: 36px;
+    height: 36px;
+    flex: none;
+}
+
+.brand h1 {
+    margin: 0;
+    font: 800 clamp(2rem, 7vw, 2.6rem)/1 var(--display);
+}
+
+.tagline {
+    margin: .45rem 0 .95rem;
+    color: #DCE0F6;
+    font-size: 1rem;
+}
+
+.langs {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.15);
+}
+
+.langs button {
+    min-height: 40px;
+    padding: .4rem .95rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: 600 .95rem var(--body);
+    cursor: pointer;
+}
+
+.langs button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--indigo-deep);
+}
+
+/* CHAT */
+
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+    padding: 1.2rem 1rem 1rem;
+}
+
+.welcome h2 {
+    margin: .2rem 0 .4rem;
+    font: 800 1.75rem/1.15 var(--display);
+}
+
+.welcome p {
+    margin: 0 0 1.1rem;
+    color: var(--muted);
+    max-width: 34ch;
+}
+
+.starters {
+    display: grid;
+    gap: .55rem;
+}
+
+.starter {
+    min-height: 50px;
+    padding: .8rem 1rem;
+    text-align: left;
+    border: 1.5px solid var(--leaf);
+    border-radius: 14px 14px 14px 4px;
+    background: #fff;
+    color: var(--leaf-dark);
+    font: 600 1.05rem var(--body);
+    cursor: pointer;
+}
+
+.starter:hover {
+    background: var(--leaf);
+    color: #fff;
+}
+
+.msg {
+    max-width: 88%;
+    padding: .7rem .95rem;
+    overflow-wrap: anywhere;
+}
+
+.msg.me {
+    align-self: flex-end;
+    background: var(--leaf);
+    color: #fff;
+    border-radius: 18px 4px 18px 18px;
+}
+
+.msg.me img {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    margin-bottom: .5rem;
+    border-radius: 10px;
+}
+
+.msg.bot {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--leaf);
+    border-radius: 4px 18px 18px 18px;
+}
+
+.msg.bot p {
+    margin: .25rem 0;
+}
+
+.msg.bot .lead {
+    font: 700 1.2rem/1.3 var(--display);
+    margin-bottom: .35rem;
+}
+
+.msg.bot.err {
+    border-left-color: var(--laterite);
+    color: var(--laterite);
+}
+
+.typing {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--muted);
+}
+
+.dots span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+    border-radius: 50%;
+    background: var(--leaf);
+    animation: bounce 1s infinite;
+}
+
+.dots span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.dots span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dots span { animation: none; }
+}
+
+/* COMPOSER */
+
+.composer {
+    position: sticky;
+    bottom: 0;
+    padding: .7rem .8rem calc(.6rem + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid var(--line);
+}
+
+.preview {
+    display: none;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .6rem;
+    flex-wrap: wrap;
+}
+
+.preview.show {
+    display: flex;
+}
+
+#previewItems {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+#previewItems img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.preview button {
+    min-height: 40px;
+    padding: 0 .8rem;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font: 600 .95rem var(--body);
+    cursor: pointer;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.photo-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--maize);
+    color: var(--indigo-deep);
+    cursor: pointer;
+}
+
+.photo-btn svg {
+    width: 26px;
+    height: 26px;
+}
+
+.row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding: 0 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 25px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+}
+
+.send {
+    flex: none;
+    height: 50px;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 25px;
+    background: var(--leaf);
+    color: #fff;
+    font: 700 1.05rem var(--body);
+    cursor: pointer;
+}
+
+.send:hover {
+    background: var(--leaf-dark);
+}
+
+.send:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.note {
+    margin: .55rem .25rem 0;
+    font-size: .85rem;
+    color: var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="masthead">
+
+    <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#F3B72F" d="M20 4C10 4 4 10 4 17c0 1 .1 2 .4 3 .9-4.5 4.2-8 9.6-10-4 3-6.5 6.5-7.4 11 .8.3 1.8.4 2.8.4C17.5 21.4 20 14 20 4z"/>
+        </svg>
+        <h1>Agro-Sabi</h1>
+    </div>
+
+    <p class="tagline" id="tagline"></p>
+
+    <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="yo" aria-pressed="false">Yorùbá (beta)</button>
+        <button type="button" data-lang="pcm" aria-pressed="false">Pidgin</button>
+    </div>
+
+</header>
+
+<main class="chat" id="chat" aria-live="polite">
+
+    <section class="welcome" id="welcome">
+        <h2 id="hello"></h2>
+        <p id="sub"></p>
+        <div class="starters" id="starters"></div>
+    </section>
+
+</main>
+
+<footer class="composer">
+
+    <div class="preview" id="preview">
+        <div id="previewItems"></div>
+        <button type="button" id="removePhoto"></button>
+    </div>
+
+    <div class="row">
+
+        <button class="photo-btn" id="photoBtn" type="button" aria-label="Add photo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z"/>
+                <circle cx="12" cy="13" r="3.5"/>
+            </svg>
+        </button>
+
+        <input
+            id="photoInput"
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+        >
+
+        <input
+            id="text"
+            type="text"
+            autocomplete="off"
+            placeholder="Ask a farming question"
+        >
+
+        <button class="send" id="send" type="button"></button>
+
+    </div>
+
+    <p class="note" id="note"></p>
+
+</footer>
+
+</div>
+
+<script>
+
+const I18N = {
+
+    en: {
+        tagline: "Farming help in English, Yorùbá and Pidgin",
+        hello: "Show me your plant",
+        sub: "Send a photo. I will tell you what it is and how it looks.",
+        placeholder: "Ask a farming question",
+        send: "Send",
+        photo: "Add photo",
+        remove: "Remove photos",
+        checking: "Checking your photo…",
+        thinking: "Thinking…",
+        note: "AI suggestion. Confirm with your extension officer before you spray or treat.",
+        defaultQ: "What is this plant, and is it healthy?",
+        error: "Something went wrong. Check your connection and try again.",
+        starters: [
+            { text: "What is this plant?", photo: true },
+            { text: "Is my crop sick?", photo: true },
+            { text: "How do I control weeds?", photo: false }
+        ]
+    },
+
+    yo: {
+        tagline: "Ìrànlọ́wọ́ fún àgbẹ̀ ní Gẹ̀ẹ́sì, Yorùbá àti Pidgin",
+        hello: "Fi ewéko rẹ hàn mí",
+        sub: "Fi àwòrán ránṣẹ́. Màá sọ fún ọ ohun tó jẹ́ àti bó ṣe rí.",
+        placeholder: "Béèrè ìbéèrè nípa oko",
+        send: "Fi ránṣẹ́",
+        photo: "Yan àwòrán",
+        remove: "Yọ àwọn àwòrán kúrò",
+        checking: "À ń wo àwòrán rẹ…",
+        thinking: "À ń múra ìdáhùn…",
+        note: "Ìmọ̀ràn láti ọwọ́ AI ni èyí. Béèrè lọ́wọ́ extension officer kí o tó fi oògùn sí i.",
+        defaultQ: "Ewéko wo nìyí, ṣé ó ní ìlera?",
+        error: "Nǹkan kan ṣẹlẹ̀. Ṣàyẹ̀wò íńtánẹ́ẹ̀tì rẹ kí o tún gbìyànjú.",
+        starters: [
+            { text: "Ewéko wo nìyí?", photo: true },
+            { text: "Ṣé irè oko mi ń ṣàìsàn?", photo: true },
+            { text: "Báwo ni mo ṣe lè ṣàkóso koríko?", photo: false }
+        ]
+    },
+
+    pcm: {
+        tagline: "Farm help for English, Yoruba and Pidgin",
+        hello: "Show me your plant",
+        sub: "Send photo. I go tell you wetin e be and how e dey.",
+        placeholder: "Ask your farm question",
+        send: "Send",
+        photo: "Add photo",
+        remove: "Remove photos",
+        checking: "I dey check your photo…",
+        thinking: "I dey think…",
+        note: "Na AI advice. Check with your extension officer before you spray anything.",
+        defaultQ: "Wetin be dis plant, e dey healthy?",
+        error: "Something no work. Check your network and try again.",
+        starters: [
+            { text: "Wetin be dis plant?", photo: true },
+            { text: "My crop dey sick?", photo: true },
+            { text: "How I fit control weeds?", photo: false }
+        ]
+    }
+
+};
+
+const LANG_NAME = {
+    en: "English",
+    yo: "Yoruba",
+    pcm: "Nigerian Pidgin"
+};
+
+const $ = (id) => document.getElementById(id);
+
+const chat = $("chat");
+const textBox = $("text");
+const sendBtn = $("send");
+
+let lang = "en";
+let photos = [];
+let photoUrls = [];
+let busy = false;
+
+const t = () => I18N[lang];
+
+function make(tag, cls, text) {
+
+    const node = document.createElement(tag);
+
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+
+    return node;
+}
+
+// LANGUAGE
+
+function applyLang() {
+
+    const s = t();
+
+    document.documentElement.lang = lang;
+
+    $("tagline").textContent = s.tagline;
+    $("hello").textContent = s.hello;
+    $("sub").textContent = s.sub;
+    $("note").textContent = s.note;
+    $("removePhoto").textContent = s.remove;
+
+    $("photoBtn").setAttribute("aria-label", s.photo);
+
+    textBox.placeholder = s.placeholder;
+    sendBtn.textContent = s.send;
+
+    document.querySelectorAll(".langs button").forEach((b) => {
+        b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.lang === lang)
+        );
+    });
+
+    const box = $("starters");
+
+    box.replaceChildren();
+
+    s.starters.forEach((item) => {
+
+        const b = make("button", "starter", item.text);
+
+        b.type = "button";
+
+        b.addEventListener("click", () => {
+
+            if (item.photo) {
+
+                textBox.value = item.text;
+                $("photoInput").click();
+
+            } else {
+
+                send(item.text);
+
+            }
+
+        });
+
+        box.append(b);
+
+    });
+
+}
+
+document.querySelectorAll(".langs button").forEach((b) => {
+
+    b.addEventListener("click", () => {
+
+        lang = b.dataset.lang;
+
+        applyLang();
+
+    });
+
+});
+
+// PHOTO HANDLING
+
+async function shrink(file) {
+
+    try {
+
+        const bmp = await createImageBitmap(file);
+
+        const scale = Math.min(
+            1,
+            1280 / Math.max(bmp.width, bmp.height)
+        );
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = Math.round(bmp.width * scale);
+        canvas.height = Math.round(bmp.height * scale);
+
+        canvas.getContext("2d").drawImage(
+            bmp,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        const blob = await new Promise((done) => {
+
+            canvas.toBlob(
+                done,
+                "image/jpeg",
+                0.85
+            );
+
+        });
+
+        if (!blob) return file;
+
+        return new File(
+            [blob],
+            "photo.jpg",
+            { type: "image/jpeg" }
+        );
+
+    } catch (error) {
+
+        console.error("Image compression failed:", error);
+
+        return file;
+
+    }
+
+}
+
+$("photoBtn").addEventListener("click", () => {
+
+    if (!busy) {
+        $("photoInput").click();
+    }
+
+});
+
+$("photoInput").addEventListener("change", async (e) => {
+
+    const selectedFiles = Array.from(e.target.files || []);
+
+    e.target.value = "";
+
+    if (!selectedFiles.length) return;
+
+    if (photos.length + selectedFiles.length > 4) {
+
+        alert("You can upload a maximum of 4 pictures at once.");
+
+        return;
+
+    }
+
+    sendBtn.disabled = true;
+
+    try {
+
+        for (const file of selectedFiles) {
+
+            if (!file.type.startsWith("image/")) continue;
+
+            const compressed = await shrink(file);
+
+            photos.push(compressed);
+
+            photoUrls.push(
+                URL.createObjectURL(compressed)
+            );
+
+        }
+
+        updatePreview();
+
+    } catch (error) {
+
+        console.error("Image selection failed:", error);
+
+        alert("Could not load the selected pictures.");
+
+    } finally {
+
+        sendBtn.disabled = false;
+
+    }
+
+    textBox.focus();
+
+});
+
+function updatePreview() {
+
+    const container = $("previewItems");
+
+    container.replaceChildren();
+
+    photos.forEach((photo, index) => {
+
+        const img = document.createElement("img");
+
+        img.src = photoUrls[index];
+
+        img.alt = `Selected picture ${index + 1}`;
+
+        container.append(img);
+
+    });
+
+    $("preview").classList.toggle(
+        "show",
+        photos.length > 0
+    );
+
+}
+
+function clearPhoto() {
+
+    photoUrls.forEach((url) => {
+
+        URL.revokeObjectURL(url);
+
+    });
+
+    photos = [];
+    photoUrls = [];
+
+    $("previewItems").replaceChildren();
+
+    $("preview").classList.remove("show");
+
+}
+
+$("removePhoto").addEventListener("click", clearPhoto);
+
+// CHAT MESSAGES
+
+function scrollDown(node) {
+
+    node.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+
+}
+
+function addMe(text, imgUrls) {
+
+    const box = make("div", "msg me");
+
+    if (imgUrls && imgUrls.length) {
+
+        imgUrls.forEach((url) => {
+
+            const img = make("img");
+
+            img.src = url;
+            img.alt = "Uploaded crop picture";
+
+            box.append(img);
+
+        });
+
+    }
+
+    box.append(make("span", "", text));
+
+    chat.append(box);
+
+    scrollDown(box);
+
+}
+
+function addBot(text, isError) {
+
+    const box = make(
+        "div",
+        "msg bot" + (isError ? " err" : "")
+    );
+
+    const lines = text.split("\n").filter(
+        (line) => line.trim()
+    );
+
+    lines.forEach((line, index) => {
+
+        box.append(
+            make(
+                "p",
+                index === 0 && lines.length > 1 ? "lead" : "",
+                line
+            )
+        );
+
+    });
+
+    chat.append(box);
+
+    scrollDown(box);
+
+}
+
+function addTyping(label) {
+
+    const box = make("div", "msg bot typing");
+
+    const dots = make("span", "dots");
+
+    dots.append(
+        make("span"),
+        make("span"),
+        make("span")
+    );
+
+    box.append(
+        dots,
+        make("span", "", label)
+    );
+
+    chat.append(box);
+
+    scrollDown(box);
+
+    return box;
+
+}
+
+// LANGUAGE INSTRUCTION
+
+const withLang = (text) => {
+
+    return `${text}\n\n(Reply in ${LANG_NAME[lang]}.)`;
+
+};
+
+// SEND MESSAGE AND IMAGES
+
+async function send(override) {
+
+    const typed = (override ?? textBox.value).trim();
+
+    if (busy || (!typed && photos.length === 0)) return;
+
+    const question = typed || t().defaultQ;
+
+    const selectedPhotos = [...photos];
+
+    const selectedUrls = [...photoUrls];
+
+    const hasPhotos = selectedPhotos.length > 0;
+
+    busy = true;
+
+    sendBtn.disabled = true;
+
+    $("welcome").remove();
+
+    addMe(question, selectedUrls);
+
+    textBox.value = "";
+
+    const typing = addTyping(
+        hasPhotos ? t().checking : t().thinking
+    );
+
+    try {
+
+        let res;
+
+        if (hasPhotos) {
+
+            const form = new FormData();
+
+            selectedPhotos.forEach((photo) => {
+
+                form.append("images", photo);
+
+            });
+
+            form.append("message", withLang(question));
+
+            form.append("language", lang);
+
+            res = await fetch("/diagnose", {
+
+                method: "POST",
+
+                body: form
+
+            });
+
+        } else {
+
+            res = await fetch("/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    message: withLang(question),
+
+                    language: lang
+
+                })
+
+            });
+
+        }
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : t().error
+            );
+
+        }
+
+        addBot(
+            data.diagnosis || data.reply || t().error,
+            !(data.diagnosis || data.reply)
+        );
+
+    } catch (err) {
+
+        console.error("Agro-Sabi error:", err);
+
+        addBot(
+            err instanceof TypeError
+                ? t().error
+                : err.message,
+            true
+        );
+
+    } finally {
+
+        typing.remove();
+
+        selectedUrls.forEach((url) => {
+
+            URL.revokeObjectURL(url);
+
+        });
+
+        clearPhoto();
+
+        busy = false;
+
+        sendBtn.disabled = false;
+
+    }
+
+}
+
+// SEND BUTTON
+
+sendBtn.addEventListener("click", () => {
+
+    send();
+
+});
+
+// ENTER KEY
+
+textBox.addEventListener("keydown", (e) => {
+
+    if (e.key === "Enter") {
+
+        e.preventDefault();
+
+        send();
+
+    }
+
+});
+
+// START APPLICATION
+
+applyLang();
+
+</script>
+
+</body>
+</html>
+```
